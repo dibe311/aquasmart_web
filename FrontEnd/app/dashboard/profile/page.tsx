@@ -9,6 +9,7 @@ export const metadata = { title: "Profil Akun | AquaSmart" }
 
 const ROLE_LABEL = {
   admin: "Admin ruang budidaya",
+  user: "Pengguna",
   viewer: "Viewer, akses baca",
 } as const
 
@@ -16,6 +17,9 @@ const ROLE_SCOPE = {
   admin:
     "Peran admin bisa menghubungkan perangkat, mengirim perintah kontrol, mengubah jadwal " +
     "pakan, dan mengubah ambang batas kualitas air.",
+  user:
+    "Peran pengguna hanya bisa membaca data alat miliknya sendiri. Menghubungkan perangkat, "
+    "kontrol aktuator, jadwal, dan pengaturan hanya bisa dilakukan admin.",
   viewer:
     "Peran viewer hanya bisa membaca data ruang budidaya ini. Kontrol, jadwal, dan pengaturan " +
     "hanya bisa diubah admin ruang tersebut. Profil sendiri tetap bisa diubah dari halaman ini.",
