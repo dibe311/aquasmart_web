@@ -1,4 +1,4 @@
-import type { TelemetryRecord } from "./api/schemas"
+import type { TelemetryRecord } from "./lib/api/schemas"
 
 export type WaterState = "unknown" | "invalid" | "empty" | "present" | "stale"
 
