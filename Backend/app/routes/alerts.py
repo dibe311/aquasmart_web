@@ -46,8 +46,10 @@ def acknowledge(alert_id):
     alert = db.session.get(Alert, alert_id)
     if not alert:
         return errors.not_found("Alert tidak ditemukan.")
-    device = Device.query.filter_by(id=alert.device_id,
-                                    user_id=g.user.id).first()
+    q = Device.query.filter_by(id=alert.device_id)
+    if g.user.role != "admin":
+        q = q.filter_by(user_id=g.user.id)
+    device = q.first()
     if not device:
         return errors.forbidden("Alert bukan milik perangkat Anda.")
     if alert.acknowledged:
