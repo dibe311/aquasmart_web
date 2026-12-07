@@ -13,7 +13,7 @@ class User(db.Model):
     contact = db.Column(db.Text)
     password_hash = db.Column(db.Text, nullable=False)
     name = db.Column(db.Text, nullable=False)
-    role = db.Column(db.Text, nullable=False, default="admin")
+    role = db.Column(db.Text, nullable=False, default="user")
     phone = db.Column(db.Text, nullable=False, default="")
     created_at = db.Column(db.Text, nullable=False, default=db.func.current_timestamp())
     updated_at = db.Column(db.Text, nullable=False, default=db.func.current_timestamp())
