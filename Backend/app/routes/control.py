@@ -5,7 +5,7 @@ Lengkapi lifecycle perintah aktuator:
 
 Aturan (SRS FR-018):
 - Session admin + CSRF; tanpa CSRF → 403 csrf_mismatch.
-- actuator ∈ {aerator, feeder, auto}.
+- actuator ∈ {aerator, feeder, auto, ota_check}.
 - "auto" adalah mode, bukan aktuasi: set kolom devices.auto_mode,
   TIDAK masuk antrian perintah.
 - Body {simulation: true} DITOLAK (firmware menolak perintah simulasi).
@@ -26,7 +26,7 @@ from app.models import ActuatorCommand, Device
 
 bp = Blueprint("control", __name__)
 
-ACTUATORS = ("aerator", "feeder", "auto")
+ACTUATORS = ("aerator", "feeder", "auto", "ota_check")
 NON_TERMINAL = ("pending", "delivered")
 EXPIRES_SECONDS = 300
 
@@ -99,11 +99,44 @@ def enqueue_command(device, user, actuator, value, duration, request_id=None,
     return {"command": cmd.to_dict()}, 201
 
 
+
+def _command_dict(c):
+    return {
+        "id": c.id, "device_id": c.device_id, "user_id": c.user_id,
+        "actuator": c.actuator, "value": bool(c.value),
+        "duration": c.duration, "request_id": c.request_id,
+        "status": "timeout" if c.status == "expired" else c.status,
+        "simulation": bool(c.simulation),
+        "created_at": c.created_at, "expires_at": c.expires_at,
+        "delivered_at": c.delivered_at, "completed_at": c.completed_at,
+        "provenance": c.provenance, "source_session": c.source_session,
+    }
+
+
+@bp.get("/api/devices/<device_id>/commands")
+@login_required
+def list_commands(device_id):
+    q = Device.query.filter_by(id=device_id)
+    if g.user.role != "admin":
+        q = q.filter_by(user_id=g.user.id)
+    device = q.first()
+    if not device:
+        return errors.not_found("Device tidak ditemukan.")
+    rows = (ActuatorCommand.query
+            .filter_by(device_id=device.id)
+            .order_by(ActuatorCommand.created_at.desc())
+            .limit(100).all())
+    return jsonify({"commands": [_command_dict(c) for c in rows]}), 200
+
+
 @bp.post("/api/devices/<device_id>/control")
 @login_required
 @csrf_required
 def control(device_id):
-    device = Device.query.filter_by(id=device_id, user_id=g.user.id).first()
+    q = Device.query.filter_by(id=device_id)
+    if g.user.role != "admin":
+        q = q.filter_by(user_id=g.user.id)
+    device = q.first()
     if not device:
         return errors.not_found("Device tidak ditemukan.")
     if g.user.role != "admin":
@@ -120,4 +153,10 @@ def control(device_id):
         simulation=body.get("simulation") is True)
     if code is None:
         return payload  # error response
-    return jsonify(payload), code
+    from app.routes.devices import _device_dict
+    if actuator == "auto":
+        return jsonify({"device": _device_dict(device),
+                        "command": None}), code
+    cmd = ActuatorCommand.query.filter_by(id=payload["command"]["id"]).first()
+    return jsonify({"device": _device_dict(device),
+                    "command": _command_dict(cmd) if cmd else None}), code
