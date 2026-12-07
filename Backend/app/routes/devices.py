@@ -42,8 +42,9 @@ def _device_dict(d):
 @bp.get("/api/devices")
 @login_required
 def list_devices():
-    devices = (Device.query
-               .filter_by(user_id=g.user.id)
-               .order_by(Device.sort_order.asc(), Device.name.asc())
+    q = Device.query
+    if g.user.role != "admin":
+        q = q.filter_by(user_id=g.user.id)
+    devices = (q.order_by(Device.sort_order.asc(), Device.name.asc())
                .all())
     return jsonify({"devices": [_device_dict(d) for d in devices]}), 200
