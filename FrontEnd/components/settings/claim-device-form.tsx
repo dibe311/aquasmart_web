@@ -10,8 +10,15 @@ import { DeviceClaimInput } from "@/lib/api/schemas"
 import { fieldErrors } from "@/lib/form"
 
 const SERIAL_HINT = "Tertera pada label perangkat. Huruf kecil diubah otomatis jadi huruf besar."
+const OWNER_HINT = "Kosongkan untuk mendaftarkan alat atas nama admin sendiri."
 
-export function ClaimDeviceForm() {
+// owners: daftar pengguna yang bisa dipilih sebagai pemilik alat. Bila tidak
+// diisi (form di Pengaturan), alat jadi milik admin yang mengklaim.
+export function ClaimDeviceForm({
+  owners,
+}: {
+  owners?: Array<{ id: number; name: string; username: string }>
+}) {
   const router = useRouter()
   const claim = useClaimDevice()
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -20,8 +27,11 @@ export function ClaimDeviceForm() {
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
+    const data = new FormData(form)
+    const ownerId = data.get("user_id")
     const parsed = DeviceClaimInput.safeParse({
-      serial_number: new FormData(form).get("serial_number"),
+      serial_number: data.get("serial_number"),
+      ...(ownerId ? { user_id: Number(ownerId) } : {}),
     })
     setClaimed(undefined)
     if (!parsed.success) {
@@ -31,7 +41,12 @@ export function ClaimDeviceForm() {
     setErrors({})
     claim.mutate(parsed.data, {
       onSuccess: ({ device }) => {
-        setClaimed(`${device.name} (${device.id}) masuk ke ruang budidaya ini.`)
+        const owner = owners?.find((u) => u.id === device.user_id)
+        setClaimed(
+          owner
+            ? `${device.name} (${device.id}) didaftarkan untuk ${owner.name}.`
+            : `${device.name} (${device.id}) masuk ke ruang budidaya ini.`,
+        )
         form.reset()
         router.refresh()
       },
@@ -55,6 +70,23 @@ export function ClaimDeviceForm() {
           {...fieldProps("serial-number", { hint: SERIAL_HINT, error: errors.serial_number })}
         />
       </Field>
+
+      {owners && owners.length > 0 ? (
+        <Field id="claim-owner" label="Pemilik alat" hint={OWNER_HINT} error={errors.user_id}>
+          <select
+            name="user_id"
+            className={`${control({ font: "data" })}`}
+            {...fieldProps("claim-owner", { hint: OWNER_HINT, error: errors.user_id })}
+          >
+            <option value="">Saya sendiri (admin)</option>
+            {owners.map((u) => (
+              <option key={u.id} value={u.id}>
+                {u.name} (@{u.username})
+              </option>
+            ))}
+          </select>
+        </Field>
+      ) : null}
 
       <button type="submit" disabled={claim.isPending} className={button()}>
         {claim.isPending ? "Menghubungkan..." : "Hubungkan perangkat"}
