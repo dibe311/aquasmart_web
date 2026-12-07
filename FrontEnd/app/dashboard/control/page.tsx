@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { AutoRefresh } from "@/components/auto-refresh"
 import { ActuatorToggle } from "@/components/control/actuator-toggle"
+import { CheckUpdateButton } from "@/components/control/check-update-button"
 import { CommandTable, STATUS_LABEL } from "@/components/control/command-table"
 import { FeedNowForm } from "@/components/control/feed-now-form"
 import { SimulationNotice } from "@/components/control/simulation-notice"
@@ -128,6 +129,20 @@ export default async function ControlPage({
                   label="mode otomatis"
                   on={device.auto}
                 />
+              </div>
+            ) : null}
+          </article>
+
+          <article className={`${panel()} flex flex-col gap-4`}>
+            <div className="space-y-1">
+              <h3 className={heading({ level: "panel", tone: "ink" })}>Update firmware</h3>
+              <p className="text-sm text-muted">
+                Menyuruh perangkat mengecek update firmware sekarang, tanpa menunggu jadwal otomatis jam 03:00.
+              </p>
+            </div>
+            {isAdmin ? (
+              <div className="mt-auto">
+                <CheckUpdateButton deviceId={device.id} />
               </div>
             ) : null}
           </article>
