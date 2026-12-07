@@ -183,7 +183,7 @@ export const Deleted = z.object({ deleted: z.literal(true) })
 export const CommandStatus = z.enum(["pending", "delivered", "succeeded", "failed", "timeout"])
 // "pump" is not controllable from this API, but OperationsRepository stores the
 // product unit's pump commands in the same table, so they show up in history.
-export const CommandActuator = z.enum(["feeder", "aerator", "pump"])
+export const CommandActuator = z.enum(["feeder", "aerator", "pump", "ota_check"])
 
 export const Command = z.object({
   id: z.string().regex(/^[0-9a-f]{32}$/),
@@ -517,6 +517,7 @@ export const ControlInput = z.discriminatedUnion("actuator", [
   }),
   z.object({ actuator: z.literal("aerator"), value: z.boolean(), request_id: RequestId }),
   z.object({ actuator: z.literal("auto"), value: z.boolean(), request_id: RequestId }),
+  z.object({ actuator: z.literal("ota_check"), value: z.boolean(), request_id: RequestId }),
 ])
 
 export const ThresholdsInput = Thresholds.refine((t) => t.ph_min < t.ph_max, {
