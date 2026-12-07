@@ -9,9 +9,11 @@ import {
   Settings,
   SlidersHorizontal,
   UserRound,
+  Users,
 } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { useSession } from "@/hooks/use-session"
 import { cn } from "@/lib/utils"
 
 // Order follows the contract weight of each feature; Jelajah 3D, the only link out of the
@@ -28,10 +30,19 @@ export const LINKS = [
   { href: "/dashboard/profile", label: "Profil", icon: UserRound },
 ] as const
 
+// Menu admin: hanya dirender untuk role admin, di bawah pemisah "Admin".
+// User biasa tidak melihat menu ini dan tidak bisa membuka halamannya
+// (backend juga menolak dengan 403).
+const ADMIN_LINKS = [
+  { href: "/dashboard/admin/users", label: "Pengguna", icon: Users },
+] as const
+
 // /dashboard is a prefix of every other route, so it only matches exactly.
 export function isActive(href: string, pathname: string) {
   return href === "/dashboard" ? pathname === href : pathname.startsWith(href)
 }
+
+type NavLink = { href: string; label: string; icon: typeof Gauge }
 
 export function NavLinks({
   unacknowledged,
@@ -41,38 +52,53 @@ export function NavLinks({
   onNavigate?: () => void
 }) {
   const pathname = usePathname()
-  return (
-    <ul className="space-y-1">
-      {LINKS.map(({ href, label, icon: Icon }) => {
-        const active = isActive(href, pathname)
-        return (
-          <li key={href}>
-            <Link
-              href={href}
-              onClick={onNavigate}
-              aria-current={active ? "page" : undefined}
+  const { data: session } = useSession()
+  const isAdmin = session?.user.role === "admin"
+
+  function linkItem({ href, label, icon: Icon }: NavLink) {
+    const active = isActive(href, pathname)
+    return (
+      <li key={href}>
+        <Link
+          href={href}
+          onClick={onNavigate}
+          aria-current={active ? "page" : undefined}
+          className={cn(
+            "flex min-h-11 items-center gap-3 rounded-crisp px-3 text-sm font-medium",
+            active ? "bg-deep-current text-foam" : "text-ink hover:bg-bg-deep",
+          )}
+        >
+          <Icon aria-hidden="true" className="size-5 shrink-0" />
+          <span className="flex-1">{label}</span>
+          {href === "/dashboard/alerts" && unacknowledged > 0 ? (
+            <span
               className={cn(
-                "flex min-h-11 items-center gap-3 rounded-crisp px-3 text-sm font-medium",
-                active ? "bg-deep-current text-foam" : "text-ink hover:bg-bg-deep",
+                "rounded-crisp px-2 py-0.5 font-data text-xs",
+                active ? "bg-foam text-ink" : "bg-alarm-coral-text text-white",
               )}
             >
-              <Icon aria-hidden="true" className="size-5 shrink-0" />
-              <span className="flex-1">{label}</span>
-              {href === "/dashboard/alerts" && unacknowledged > 0 ? (
-                <span
-                  className={cn(
-                    "rounded-crisp px-2 py-0.5 font-data text-xs",
-                    active ? "bg-foam text-ink" : "bg-alarm-coral-text text-white",
-                  )}
-                >
-                  {unacknowledged}
-                  <span className="sr-only"> peringatan belum ditangani</span>
-                </span>
-              ) : null}
-            </Link>
+              {unacknowledged}
+              <span className="sr-only"> peringatan belum ditangani</span>
+            </span>
+          ) : null}
+        </Link>
+      </li>
+    )
+  }
+
+  return (
+    <ul className="space-y-1">
+      {LINKS.map(linkItem)}
+      {isAdmin ? (
+        <>
+          <li aria-hidden="true" className="pt-3">
+            <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-[#86868b]">
+              Admin
+            </p>
           </li>
-        )
-      })}
+          {ADMIN_LINKS.map(linkItem)}
+        </>
+      ) : null}
     </ul>
   )
 }
