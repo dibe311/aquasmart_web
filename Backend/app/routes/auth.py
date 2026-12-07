@@ -50,7 +50,7 @@ def register():
         return errors.conflict("Kontak sudah terdaftar.")
 
     user = User(username=contact, contact=contact, name=name,
-                password_hash=_hash_password(password), role="admin")
+                password_hash=_hash_password(password), role="user")
     db.session.add(user)
     db.session.commit()
     session["user_id"] = user.id
