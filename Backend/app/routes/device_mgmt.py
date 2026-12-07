@@ -33,7 +33,7 @@ def _owned_device(device_id):
     device = Device.query.filter_by(id=device_id).first()
     if not device:
         return None, errors.not_found("Device tidak ditemukan.")
-    if device.user_id != g.user.id:
+    if device.user_id != g.user.id and g.user.role != "admin":
         return None, errors.forbidden("Device bukan milik Anda.")
     return device, None
 
