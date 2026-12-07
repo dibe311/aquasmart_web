@@ -1,9 +1,10 @@
 """Manajemen device: claim, rename, rotasi key (FR-009, FR-010, FR-011).
 
-- POST /api/devices/claim — session + CSRF. Body {serial_number}
-  (alias {serial} diterima). Serial dinormalisasi uppercase, harus ada di
-  device_inventory dan belum diklaim. Unit produk butuh kode aktivasi
-  (422, alur terpisah).
+- POST /api/devices/claim — session + CSRF + ADMIN saja. Body
+  {serial_number} (alias {serial} diterima) + {user_id} opsional:
+  pemilik alat; bila kosong, alat jadi milik admin yang mengklaim.
+  Serial dinormalisasi uppercase, harus ada di device_inventory dan
+  belum diklaim. Unit produk butuh kode aktivasi (422, alur terpisah).
 - PATCH /api/devices/<id> — session + CSRF. {name 1-100, location 1-150}.
   404 bila device tidak ada; 403 bila bukan milik user.
 - POST /api/devices/<id>/key/rotate — session admin + CSRF. Key baru
@@ -18,7 +19,7 @@ from flask import Blueprint, g, jsonify, request
 
 from app import db, errors
 from app.auth import csrf_required, login_required
-from app.models import Device, DeviceCredential, DeviceInventory
+from app.models import Device, DeviceCredential, DeviceInventory, User
 
 bp = Blueprint("device_mgmt", __name__)
 
@@ -42,6 +43,8 @@ def _owned_device(device_id):
 @login_required
 @csrf_required
 def claim():
+    if g.user.role != "admin":
+        return errors.forbidden("Hanya admin yang boleh mendaftarkan alat.")
     body = request.get_json(silent=True) or {}
     serial = (body.get("serial_number") or body.get("serial") or "")
     serial = serial.strip().upper()
@@ -54,14 +57,25 @@ def claim():
     if inv.claimed_user_id is not None:
         return errors.conflict("Serial perangkat sudah diklaim.")
 
-    device = Device(id=serial, user_id=g.user.id,
+    owner_id = body.get("user_id")
+    if owner_id is None:
+        owner = g.user
+    else:
+        if not isinstance(owner_id, int) or isinstance(owner_id, bool):
+            return errors.unprocessable("user_id harus angka.")
+        owner = db.session.get(User, owner_id)
+        if not owner:
+            return errors.not_found("Pengguna tidak ditemukan.")
+
+    device = Device(id=serial, user_id=owner.id,
                     name=inv.default_name, location=inv.default_location)
     db.session.add(device)
-    inv.claimed_user_id = g.user.id
+    inv.claimed_user_id = owner.id
     inv.claimed_at = _now()
     db.session.commit()
     return jsonify({"device": {"id": device.id, "name": device.name,
-                               "location": device.location}}), 201
+                               "location": device.location,
+                               "user_id": owner.id}}), 201
 
 
 @bp.patch("/api/devices/<device_id>")
