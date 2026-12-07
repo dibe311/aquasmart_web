@@ -107,7 +107,7 @@ def _owned_schedule(sid):
     if not s:
         return None, errors.not_found("Jadwal tidak ditemukan.")
     device = Device.query.filter_by(id=s.device_id).first()
-    if not device or device.user_id != g.user.id:
+    if not device or (device.user_id != g.user.id and g.user.role != "admin"):
         return None, errors.forbidden("Jadwal bukan milik Anda.")
     return s, None
 
