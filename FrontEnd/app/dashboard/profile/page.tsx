@@ -18,7 +18,7 @@ const ROLE_SCOPE = {
     "Peran admin bisa menghubungkan perangkat, mengirim perintah kontrol, mengubah jadwal " +
     "pakan, dan mengubah ambang batas kualitas air.",
   user:
-    "Peran pengguna hanya bisa membaca data alat miliknya sendiri. Menghubungkan perangkat, "
+    "Peran pengguna hanya bisa membaca data alat miliknya sendiri. Menghubungkan perangkat, " +
     "kontrol aktuator, jadwal, dan pengaturan hanya bisa dilakukan admin.",
   viewer:
     "Peran viewer hanya bisa membaca data ruang budidaya ini. Kontrol, jadwal, dan pengaturan " +
