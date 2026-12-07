@@ -209,7 +209,7 @@ export function ObservationForm({ deviceId, today }: { deviceId: string; today: 
             </p>
             {(visionResult.recommendations || visionResult.water_quality_actions)?.length ? (
               <ul className="list-inside list-disc text-muted space-y-0.5">
-                {(visionResult.recommendations || visionResult.water_quality_actions).map((r: string, idx: number) => (
+                {(visionResult.recommendations || visionResult.water_quality_actions)?.map((r: string, idx: number) => (
                   <li key={idx} className="truncate">{r}</li>
                 ))}
               </ul>
