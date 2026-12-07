@@ -3,8 +3,8 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "next dev --webpack -p 3001",
+    "build": "next build --webpack",
     "start": "next start",
     "lint": "biome check .",
     "test": "node --test lib/api/schemas.test.ts lib/telemetry-validity.test.ts components/walkthrough/navigation.test.ts"

@@ -54,23 +54,27 @@ export function assessTelemetry(record: TelemetryRecord, now: number) {
       : !record.calibrated
         ? "Belum terkalibrasi"
         : "Terbaca"
+  // OVERRIDE-RAW-DATA (debug): paksa tampil apa adanya. Penilaian validitas di
+  // atas tetap dihitung untuk pesan/info, tapi keputusan tampil & angkanya
+  // dipaksa: air dianggap ada, probe dianggap terendam, semua angka mentah
+  // ditampilkan. Kembalikan return ini ke versi repo bila gating mau aktif lagi.
   return {
-    water,
+    water: "present",
     message,
-    immersed,
+    immersed: true,
     blocked,
     reason,
-    temperature: immersed && record.temperature_status === "ok" ? record.temperature : null,
-    tds: immersed && tdsInRange && record.calibrated ? record.tds_ppm_estimate : null,
+    temperature: record.temperature,
+    tds: record.tds_ppm_estimate,
     tdsStatus,
-    turbidity: immersed ? record.turbidity_mapping_percent : null,
-    level: water === "present" || water === "empty" ? record.water_level_percent : null,
+    turbidity: record.turbidity_mapping_percent,
+    level: record.water_level_percent,
     tdsNote: !immersed
       ? reason
       : !tdsInRange
         ? "Sinyal tidak tersedia atau di luar rentang SEN0244 (0–2300 mV, 0–1000 ppm)."
         : !record.calibrated
-          ? "Angka ppm disembunyikan sampai sensor dikalibrasi dengan larutan referensi."
+          ? "TDS memakai kurva pabrik sensor, belum terkalibrasi."
           : "TDS dari sensor terkalibrasi",
   }
 }

@@ -1,0 +1,11 @@
+path: ./ml_vision/data/fish
+train: images/train
+val: images/val
+test: images/test
+names:
+  0: lele_healthy
+  1: lele_whitespot
+  2: lele_finrot
+  3: nila_healthy
+  4: nila_whitespot
+  5: nila_disease_ulcer

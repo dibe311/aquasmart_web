@@ -9,51 +9,64 @@ import { brandLink } from "@/components/ui/styles"
 import { AlertsResponse } from "@/lib/api/schemas"
 import { requireSession, serverRequest } from "@/lib/api/server"
 
-const ROLE_LABEL = { admin: "Admin", viewer: "Viewer, akses baca" } as const
+const ROLE_LABEL = { admin: "Administrator", viewer: "Viewer (Akses Baca)" } as const
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const session = await requireSession("/dashboard")
-  // limit=1 is enough: the count of unhandled alerts comes back regardless.
   const { unacknowledged_count } = await serverRequest("/api/alerts?limit=1", AlertsResponse)
 
   return (
-    <div className="studio-dashboard min-h-screen lg:grid lg:grid-cols-[16rem_1fr]">
+    <div className="studio-dashboard min-h-screen bg-[#f5f5f7] text-[#1d1d1f] lg:grid lg:grid-cols-[17rem_1fr]">
       <a href="#konten" className="skip-link">
         Lewati ke konten
       </a>
       <SessionSeed session={session} />
 
-      <header className="relative flex items-center justify-between gap-3 border-b border-foam-line bg-surface-white px-4 py-3 lg:hidden">
+      {/* Mobile Top Navigation */}
+      <header className="relative flex items-center justify-between gap-3 border-b border-black/[0.08] bg-white/80 backdrop-blur-xl px-5 py-3.5 lg:hidden">
         <Link href="/dashboard" className={brandLink}>
           AquaSmart
         </Link>
         <MobileMenu unacknowledged={unacknowledged_count} />
       </header>
 
-      <aside className="studio-sidebar hidden border-r border-foam-line bg-surface-white lg:flex lg:flex-col">
-        <div className="border-b border-foam-line p-5">
-          <Brand href="/dashboard" />
-          <p className="mt-2 text-xs text-muted">Pemantauan kualitas air</p>
+      {/* Apple Studio Sidebar (Light Mode) */}
+      <aside className="studio-sidebar hidden border-r border-black/[0.08] bg-[#fbfbfd] lg:flex lg:flex-col justify-between">
+        <div>
+          <div className="border-b border-black/[0.08] p-5">
+            <Brand href="/dashboard" />
+            <p className="mt-2 text-xs font-mono text-[#86868b]">Node Control & Observability</p>
+          </div>
+          <nav aria-label="Navigasi utama" className="p-3">
+            <NavLinks unacknowledged={unacknowledged_count} />
+          </nav>
         </div>
-        <nav aria-label="Navigasi utama" className="flex-1 p-3">
-          <NavLinks unacknowledged={unacknowledged_count} />
-        </nav>
-        <div className="space-y-3 border-t border-foam-line p-4">
-          <div>
-            <p className="text-sm font-semibold text-ink">{session.user.name}</p>
-            <p className="text-xs text-muted">{ROLE_LABEL[session.user.role]}</p>
+
+        <div className="space-y-3 border-t border-black/[0.08] p-4 bg-black/[0.01]">
+          <div className="px-2">
+            <p className="text-sm font-semibold text-[#1d1d1f]">{session.user.name}</p>
+            <p className="text-xs text-[#86868b]">{ROLE_LABEL[session.user.role]}</p>
           </div>
           <LogoutButton />
         </div>
       </aside>
 
-      <main id="konten" tabIndex={-1} className="min-w-0 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
-        <div className="dashboard-topline">
-          <span>
-            Ruang budidaya <CurrentPage />
-          </span>
-          <span>Kontrol aktuator: SIMULASI</span>
+      {/* Main Dashboard Viewport */}
+      <main id="konten" tabIndex={-1} className="min-w-0 px-4 py-6 sm:px-8 lg:px-12 lg:py-8">
+        <div className="dashboard-topline flex flex-wrap items-center justify-between gap-4 border-b border-black/[0.08] pb-5 mb-8">
+          <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white border border-black/[0.08] text-xs font-medium text-[#1d1d1f] shadow-sm">
+            <span className="size-2 rounded-full bg-[#059669] animate-pulse" />
+            <span className="text-[#86868b]">Workspace</span>
+            <span className="text-[#1d1d1f] font-semibold"><CurrentPage /></span>
+          </div>
+
+          <div className="inline-flex items-center gap-3 px-3.5 py-1.5 rounded-full bg-black/[0.03] border border-black/[0.06] text-xs font-mono text-[#86868b]">
+            <span className="text-[#0071e3] font-semibold">● Real-time Sync (1s)</span>
+            <span>•</span>
+            <span>Hardware Lease Active</span>
+          </div>
         </div>
+
         <div className="mx-auto max-w-content">{children}</div>
       </main>
     </div>

@@ -47,7 +47,7 @@ async function proxy(request: Request, path: string[]): Promise<Response> {
   }
 
   const method = request.method.toUpperCase()
-  const body = method === "GET" || method === "HEAD" ? undefined : await request.text()
+  const body = method === "GET" || method === "HEAD" ? undefined : await request.arrayBuffer()
 
   let upstream: Response
   try {

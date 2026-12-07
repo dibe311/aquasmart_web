@@ -5,8 +5,6 @@ import { limitText, PARAMETERS, type ParameterKey, withinLimits } from "@/lib/wa
 
 type Reading = { ph: number; temperature: number; turbidity: number }
 
-// One card per parameter. Status is written as text next to the colour, so it
-// still reads in forced-colours mode and for colour-blind users.
 export function ParameterCard({
   parameterKey,
   reading,
@@ -26,30 +24,60 @@ export function ParameterCard({
       aria-labelledby={`param-${parameterKey}`}
       data-status={ok === null ? "none" : ok ? "ok" : "out"}
       className={cn(
-        "sensor-card rounded-panel border bg-surface-white p-5",
-        ok === false ? "border-alarm-coral-text" : "border-foam-line",
+        "sensor-card rounded-3xl border p-6 flex flex-col justify-between transition-all duration-300",
+        ok === false
+          ? "border-[#ef4444]/60 bg-[#fff5f5] shadow-sm"
+          : "border-black/[0.08] bg-white hover:shadow-md",
       )}
     >
-      <h3 id={`param-${parameterKey}`} className="text-sm font-semibold text-ink">
-        {parameter.label}
-      </h3>
-      {value === null ? (
-        <p className="mt-3 text-lg text-muted">Belum ada data</p>
-      ) : (
-        <p className="mt-3 font-data text-4xl text-deep-current">
-          {formatNumber(value, parameter.decimals)}
-          <span className="ml-1.5 text-base text-muted">{parameter.unit}</span>
-        </p>
-      )}
-      <p
-        className={cn(
-          "mt-2 text-sm font-semibold",
-          ok === null ? "text-muted" : ok ? "text-clear-water-text" : "text-alarm-coral-text",
+      <div>
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <h3 id={`param-${parameterKey}`} className="text-sm font-semibold text-[#1d1d1f]">
+            {parameter.label}
+          </h3>
+          <span
+            className={cn(
+              "rounded-full px-2.5 py-0.5 text-xs font-mono font-semibold flex items-center gap-1.5",
+              ok === null
+                ? "bg-black/[0.04] text-[#86868b]"
+                : ok
+                  ? "bg-[#059669]/10 text-[#059669] border border-[#059669]/20"
+                  : "bg-[#e11d48]/10 text-[#e11d48] border border-[#e11d48]/20",
+            )}
+          >
+            <span
+              className={cn(
+                "size-1.5 rounded-full",
+                ok === null ? "bg-[#86868b]" : ok ? "bg-[#059669] animate-pulse" : "bg-[#e11d48]",
+              )}
+            />
+            {ok === null ? "Pending" : ok ? "Nominal" : "Perhatian"}
+          </span>
+        </div>
+
+        {value === null ? (
+          <p className="mt-4 text-xl text-[#86868b] font-mono">--</p>
+        ) : (
+          <p className="mt-2 font-data text-5xl font-bold tracking-tight text-[#1d1d1f]">
+            {formatNumber(value, parameter.decimals)}
+            <span className="ml-2 text-base font-sans font-normal text-[#86868b]">
+              {parameter.unit}
+            </span>
+          </p>
         )}
-      >
-        {ok === null ? "Belum dapat dinilai" : ok ? parameter.okLabel : parameter.outLabel}
-      </p>
-      <p className="mt-1 text-xs text-muted">{limitText(parameterKey, thresholds)}</p>
+      </div>
+
+      <div className="mt-6 pt-4 border-t border-black/[0.06]">
+        <p
+          className={cn(
+            "text-xs font-semibold tracking-wide",
+            ok === null ? "text-[#86868b]" : ok ? "text-[#059669]" : "text-[#e11d48]",
+          )}
+        >
+          {ok === null ? "Belum dapat dinilai" : ok ? parameter.okLabel : parameter.outLabel}
+        </p>
+        <p className="mt-1 text-xs font-mono text-[#86868b]">{limitText(parameterKey, thresholds)}</p>
+      </div>
     </article>
   )
 }

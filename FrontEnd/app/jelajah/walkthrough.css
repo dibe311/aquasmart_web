@@ -86,9 +86,10 @@
 }
 .walk-player {
   border: 1px solid var(--studio-line);
-  border-radius: 16px;
+  border-radius: 24px;
   overflow: hidden;
-  background: white;
+  background: var(--studio-card);
+  box-shadow: var(--shadow-elevated);
 }
 .walk-toolbar {
   display: flex;
@@ -97,7 +98,8 @@
   gap: 12px;
   min-height: 58px;
   padding: 8px 20px;
-  background: white;
+  background: var(--studio-card);
+  border-bottom: 1px solid var(--studio-line);
 }
 .walk-toolbar > span {
   display: flex;
@@ -134,7 +136,7 @@
   position: relative;
   height: 540px;
   isolation: isolate;
-  background: var(--color-deep-current);
+  background: #000000;
 }
 .walk-canvas-host {
   position: absolute;

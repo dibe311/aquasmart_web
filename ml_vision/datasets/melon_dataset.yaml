@@ -1,0 +1,10 @@
+path: ./ml_vision/data/melon
+train: images/train
+val: images/val
+test: images/test
+names:
+  0: melon_healthy
+  1: powdery_mildew
+  2: downy_mildew
+  3: anthracnose
+  4: gummy_stem_blight

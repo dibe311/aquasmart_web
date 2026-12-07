@@ -30,17 +30,17 @@ export const heading = cva("font-display", {
 // that height and only loses horizontal padding, so a dense row never produces a
 // target a thumb cannot hit.
 export const button = cva(
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-crisp font-medium transition-opacity disabled:cursor-not-allowed disabled:opacity-60",
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full font-semibold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50 active:scale-[0.98]",
   {
     variants: {
       tone: {
-        primary: "bg-deep-current text-foam hover:opacity-90",
-        secondary: "border border-muted bg-surface-white text-ink hover:bg-bg-deep",
-        danger: "bg-alarm-coral-text text-white hover:opacity-90",
+        primary: "bg-[#1d1d1f] text-white hover:bg-[#333336] shadow-md hover:scale-[1.02]",
+        secondary: "border border-black/10 bg-black/[0.04] text-[#1d1d1f] hover:bg-black/[0.08] backdrop-blur-md",
+        danger: "bg-alarm-coral-text text-white hover:opacity-90 shadow-sm",
       },
       size: {
-        md: "px-4",
-        compact: "px-3 text-sm",
+        md: "px-5 py-2.5",
+        compact: "px-3.5 py-1.5 text-sm",
       },
     },
     defaultVariants: { tone: "primary", size: "md" },
