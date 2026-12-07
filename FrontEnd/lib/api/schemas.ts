@@ -55,8 +55,8 @@ export const Rules = z.object({
 
 /* Auth and profile */
 
-// users.role has no CHECK constraint; the code only ever writes these two values.
-export const Role = z.enum(["admin", "viewer"])
+// users.role has no CHECK constraint; the code writes admin/user (viewer is legacy).
+export const Role = z.enum(["admin", "user", "viewer"])
 
 export const User = z.object({
   id: Id,
@@ -72,6 +72,13 @@ export const User = z.object({
 export const Session = z.object({ user: User, csrf_token: z.string().regex(/^[0-9a-f]{48}$/) })
 
 export const LoggedOut = z.object({ logged_out: z.literal(true) })
+
+// Panel admin: pengguna + jumlah alat miliknya.
+export const AdminUser = User.extend({
+  device_count: z.number().int().nonnegative(),
+})
+
+export const AdminUsersResponse = z.object({ users: z.array(AdminUser) })
 
 // PATCH /api/profile answers with a narrower user: no contact, no workspace_owner_id.
 export const ProfileUpdated = z.object({
@@ -112,7 +119,12 @@ export const ReadingsResponse = z.object({ readings: z.array(Reading) })
 
 // POST /api/devices returns only the identity of the claimed device, not a full Device.
 export const DeviceClaimed = z.object({
-  device: z.object({ id: z.string(), name: z.string(), location: z.string() }),
+  device: z.object({
+    id: z.string(),
+    name: z.string(),
+    location: z.string(),
+    user_id: z.number().int(),
+  }),
 })
 
 export const DeviceUpdated = z.object({ updated: z.literal(true) })
@@ -475,6 +487,8 @@ export const DeviceClaimInput = z.object({
     .trim()
     .toUpperCase()
     .regex(/^[A-Z0-9_-]{1,128}$/, "Serial perangkat tidak valid."),
+  // Pemilik alat; bila kosong, alat jadi milik admin yang mengklaim.
+  user_id: z.number().int().positive().optional(),
 })
 
 export const DeviceUpdateInput = z.object({
