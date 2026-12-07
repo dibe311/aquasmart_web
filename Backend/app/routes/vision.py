@@ -48,6 +48,8 @@ def _authenticate_caller() -> Tuple[Optional[User], Optional[str], Optional[Any]
         # Jika device_id tidak disertakan, gunakan device pertama milik user bila ada
         if not req_device_id:
             first_dev = Device.query.filter_by(user_id=user.id).first()
+            if not first_dev and user.role == "admin":
+                first_dev = Device.query.order_by(Device.id.asc()).first()
             if first_dev:
                 req_device_id = first_dev.id
         return user, req_device_id, None
