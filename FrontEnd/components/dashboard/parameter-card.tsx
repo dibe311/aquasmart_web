@@ -3,7 +3,9 @@ import { formatNumber } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { limitText, PARAMETERS, type ParameterKey, withinLimits } from "@/lib/water-quality"
 
-type Reading = { ph: number; temperature: number; turbidity: number }
+// v1.5.0: ph boleh null (bacaan hasil konversi telemetri tanpa sensor pH).
+// Kartu sudah menanganinya (nilai null -> "--" / "Belum dapat dinilai").
+type Reading = { ph: number | null; temperature: number; turbidity: number }
 
 export function ParameterCard({
   parameterKey,
