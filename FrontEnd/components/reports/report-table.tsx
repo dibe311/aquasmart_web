@@ -36,7 +36,9 @@ export function ReportTable({ groups }: { groups: Report["groups"] }) {
               <tr key={group.day} className="border-t border-foam-line">
                 <td className={`${td} text-muted`}>{formatDate(group.day)}</td>
                 <td className={`${td} font-data`}>{formatNumber(group.cnt, 0)}</td>
-                <td className={`${td} font-data`}>{formatNumber(group.ph_avg, 1)}</td>
+                <td className={`${td} font-data`}>
+                  {group.ph_avg === null ? "--" : formatNumber(group.ph_avg, 1)}
+                </td>
                 <td className={`${td} font-data`}>{formatNumber(group.temperature_avg, 1)}</td>
                 <td className={`${td} font-data`}>{formatNumber(group.turbidity_avg, 0)}</td>
                 <td className={`${td} font-data`}>{formatNumber(group.simulation_samples, 0)}</td>
