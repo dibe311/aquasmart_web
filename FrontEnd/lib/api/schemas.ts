@@ -101,10 +101,24 @@ const ReadingValues = {
 export const LatestReading = z.object({ ...ReadingValues, created_at: UtcSeconds })
 export const Reading = z.object({ ...ReadingValues, time: UtcSeconds })
 
+// Production /api/devices returns location as an object
+// {"kolam":"Kolam 01","site":"Tambak Utama"} for AQS-KOLAM-01, while the
+// box backend returns a plain string. Accept both and normalise to the
+// string every page renders, so a mismatched backend can no longer crash
+// the dashboard / Laporan with Minified React error #441.
+const DeviceLocation = z
+  .union([
+    z.string(),
+    z.looseObject({ kolam: z.string().optional(), site: z.string().optional() }),
+  ])
+  .transform((v) =>
+    typeof v === "string" ? v : [v.kolam, v.site].filter(Boolean).join(" — ") || "Lokasi tidak diketahui",
+  )
+
 export const Device = z.object({
   id: z.string(),
   name: z.string(),
-  location: z.string(),
+  location: DeviceLocation,
   online: z.boolean(),
   aerator: z.boolean(),
   feeder: z.boolean(),
