@@ -31,7 +31,9 @@ export function ReadingsTable({ readings }: { readings: Reading[] }) {
           {rows.map((reading) => (
             <tr key={reading.time} className="border-t border-foam-line">
               <td className="px-4 py-3 text-muted">{formatDateTime(reading.time)}</td>
-              <td className="px-4 py-3 font-data">{formatNumber(reading.ph, 1)}</td>
+              <td className="px-4 py-3 font-data">
+                {reading.ph === null ? "--" : formatNumber(reading.ph, 1)}
+              </td>
               <td className="px-4 py-3 font-data">{formatNumber(reading.temperature, 1)}</td>
               <td className="px-4 py-3 font-data">{formatNumber(reading.turbidity, 0)}</td>
               <td className="px-4 py-3 text-xs text-muted">
