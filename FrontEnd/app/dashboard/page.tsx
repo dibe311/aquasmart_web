@@ -43,8 +43,13 @@ export default async function DashboardPage({
     serverRequest(`/api/devices/${encodeURIComponent(device.id)}/telemetry`, TelemetryResponse),
   ])
   const latest = device.latest_reading
+  // v1.5.0: nilai null (mis. pH hasil konversi telemetri) bukan di luar
+  // batas — melainkan tidak dapat dinilai, jadi dilewati di sini.
   const outOfRange = latest
-    ? PARAMETERS.filter((p) => !withinLimits(p.key, latest[p.key], thresholds))
+    ? PARAMETERS.filter((p) => {
+        const v = latest[p.key]
+        return v !== null && !withinLimits(p.key, v, thresholds)
+      })
     : []
 
   return (
@@ -138,7 +143,12 @@ export default async function DashboardPage({
           </div>
           <span className="demo-label">{readings.length} pembacaan terbaru</span>
         </div>
-        <WaterChart values={readings.map((reading) => reading.ph)} />
+        {/* v1.5.0: hanya pH yang benar-benar ada yang digrafikkan. */}
+        <WaterChart
+          values={readings
+            .map((reading) => reading.ph)
+            .filter((v): v is number => v !== null)}
+        />
         <p className="text-xs text-muted">
           Urutan waktu dari kiri ke kanan. Grafik mengikuti data perangkat terpilih; jarak
           antartitik tidak mewakili selang waktu.
