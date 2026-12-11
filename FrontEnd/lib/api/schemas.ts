@@ -89,7 +89,10 @@ export const ProfileUpdated = z.object({
 
 const ReadingValues = {
   // Range enforced by CHECK (ph >= 0 AND ph <= 14) on sensor_readings.
-  ph: z.number().min(0).max(14),
+  // v1.5.0: ph boleh null — bacaan hasil konversi telemetri tidak punya
+  // sensor pH air (ph_sensor = soil_placeholder); halaman menampilkannya
+  // sebagai "--" dan tidak menilainya sebagai di luar batas.
+  ph: z.number().min(0).max(14).nullable(),
   temperature: z.number(),
   turbidity: z.number().nonnegative(),
   simulation: z.boolean(),
@@ -358,7 +361,8 @@ const SourceCounts = z.object({
 export const ReportGroup = z.object({
   day: CalendarDate,
   cnt: Count,
-  ph_avg: z.number(),
+  // v1.5.0: null bila hari itu semua bacaan hasil konversi telemetri (tanpa pH).
+  ph_avg: z.number().nullable(),
   temperature_avg: z.number(),
   turbidity_avg: z.number(),
   simulation_samples: Count,
@@ -407,7 +411,8 @@ const ExportReadingRow = z.object({
   id: Id,
   device_id: z.string(),
   created_at: UtcSeconds,
-  ph: z.number().min(0).max(14),
+  // v1.5.0: null untuk bacaan hasil konversi telemetri (tanpa pH).
+  ph: z.number().min(0).max(14).nullable(),
   temperature: z.number(),
   turbidity: z.number().nonnegative(),
   simulation: z.boolean(),
